@@ -25,7 +25,7 @@ BRT = timezone(timedelta(hours=-3))
 UMBLER_BASE = "https://app-utalk.umbler.com/api"
 ORG_ID = "aTBZKmY9Efgw_lLY"
 
-SHEET_URL = "https://docs.google.com/spreadsheets/d/<SHEET_ID>"
+SHEET_URL = "https://docs.google.com/spreadsheets/d/1DemoOrbitaPlanilhaFicticiaExemplo000000000"
 
 PALAVRAS_INTERESSE = [
     "como funciona", "quanto custa", "valor", "preço", "quero", "interesse",

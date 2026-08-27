@@ -90,7 +90,7 @@ VALID_LEAD_SCORES = ("Qualificado", "Muito Qualificado", "Neutro")
 # ── Sheets ──────────────────────────────────────────────────────────────
 
 SPREADSHEET_NAME = "Planilha Unificada | Datalake Órbita (nova)"
-SPREADSHEET_ID = "<SHEET_ID>"
+SPREADSHEET_ID = "1DemoOrbitaPlanilhaFicticiaExemplo000000000"
 
 SHEET_NAMES = {
     "leads": "Leads",

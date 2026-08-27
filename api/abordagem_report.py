@@ -35,7 +35,7 @@ ORG_ID = "aTBZKmY9Efgw_lLY"
 
 SCRIPT_ABORDAGEM = "equipe da renata andrade"
 
-SHEET_URL = "https://docs.google.com/spreadsheets/d/<SHEET_ID>"
+SHEET_URL = "https://docs.google.com/spreadsheets/d/1DemoOrbitaPlanilhaFicticiaExemplo000000000"
 
 # SDRs pré-vendas (nome → Slack user ID)
 SDRS = {

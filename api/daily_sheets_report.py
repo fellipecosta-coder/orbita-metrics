@@ -42,8 +42,9 @@ SHEET_NAME = "Planilha Unificada | Datalake Órbita (nova)"
 TAB_CRIADOS = "Relatório Diário"
 TAB_ATENDIDOS = "Atendidos Diário"
 
-SHEET_URL = "https://docs.google.com/spreadsheets/d/<SHEET_ID>"
-SLACK_REPORT_WEBHOOK = os.getenv("SLACK_REPORT_WEBHOOK", "")
+SHEET_URL = "https://docs.google.com/spreadsheets/d/1DemoOrbitaPlanilhaFicticiaExemplo000000000"
+# Demo: webhook fictício. O canal real nunca é chamado por este fork.
+SLACK_REPORT_WEBHOOK = "https://hooks.slack.com/services/EXEMPLO/WEBHOOK/demo-ficticio"
 
 
 # -----------------------------------------------------------------
