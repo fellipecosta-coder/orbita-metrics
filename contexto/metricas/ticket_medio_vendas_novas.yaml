@@ -1,0 +1,66 @@
+metric: ticket_medio_vendas_novas
+display_name: Ticket Médio — Vendas Novas
+description: |
+  Valor médio por venda nova no período. Útil para detectar mudança em mix
+  de produto (Pro vs Starter) ou efeito de promoções/descontos.
+
+sql_template: |
+  SELECT AVG(valor) AS valor
+  FROM hub
+  WHERE tipo_venda = 'Nova'
+    AND assinatura = 'Assinado'
+    AND ano != 1899
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_referencia_fechamento_date
+source_tables: [hub]
+
+dimensions:
+  - name: produto
+    column: produto
+  - name: closer
+    column: closer
+  - name: forma_pagamento
+    column: forma_pagamento
+
+default_filters:
+  - tipo_venda = 'Nova'
+  - assinatura = 'Assinado'
+  - ano != 1899
+
+unit: BRL
+format: currency_brl
+
+goal: null
+
+indicator_type: lagging
+discussion_cadence: [semanal, mensal, trimestral]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: daily
+critical: false
+
+related_metrics:
+  - receita_vendas_novas
+
+common_causes_of_drop:
+  - cause: Plus Starter no mix (R$ 16k médio vs Pro R$ 33k)
+    investigate_dimension: produto
+  - cause: Plus Recorrência pura (parcela inicial baixa)
+    investigate_dimension: forma_pagamento
+  - cause: Descontos pontuais
+    investigate_source: tabela eventos_negocio tipo=preco
+
+common_causes_of_spike:
+  - cause: Lançamento de produto premium
+  - cause: Combo Pro alto
+
+supported_periods:
+  - last_7_days
+  - last_30_days
+  - this_month
+  - mtd
+  - custom
+
+forecast_enabled: false

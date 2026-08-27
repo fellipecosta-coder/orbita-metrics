@@ -1,0 +1,83 @@
+metric: ticket_medio_por_produto
+display_name: Ticket Médio por Produto
+description: |
+  Ticket médio (receita / vendas) de vendas novas quebrado por produto.
+  Permite detectar migração de mix (mais clientes comprando PDA Starter em vez de Pro/Expert),
+  que reduz receita sem reduzir volume — o que a métrica agregada ticket_medio_vendas_novas esconde.
+
+sql_template: |
+  SELECT
+    produto,
+    AVG(valor) AS valor,
+    COUNT(*) AS quantidade
+  FROM hub
+  WHERE tipo_venda = 'Nova'
+    AND assinatura = 'Assinado'
+    AND ano != 1899
+    AND produto IS NOT NULL
+    {{date_filter}}
+    {{dimension_filters}}
+  GROUP BY produto
+  ORDER BY valor DESC
+date_field: data_referencia_fechamento_date
+source_tables: [hub]
+
+dimensions:
+  - name: produto
+    column: produto
+  - name: closer
+    column: closer
+  - name: canal_origem
+    column: canal_origem
+  - name: forma_pagamento
+    column: forma_pagamento
+
+default_filters:
+  - tipo_venda = 'Nova'
+  - assinatura = 'Assinado'
+  - ano != 1899
+
+unit: BRL
+format: currency_brl
+
+goal: null
+
+indicator_type: lagging
+discussion_cadence: [semanal, mensal]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: daily
+critical: false
+
+related_metrics:
+  - receita_vendas_novas
+  - ticket_medio_vendas_novas
+  - volume_vendas_novas
+
+common_causes_of_drop:
+  - cause: Migração de mix para produtos de menor valor (PDA Starter ganhando share)
+    investigate_dimension: produto
+  - cause: Closers oferecendo desconto ou parcelamento mais longo
+    investigate_dimension: forma_pagamento
+  - cause: Campanha com desconto ativo
+    investigate_source: tabela eventos_negocio tipo=campanha
+
+common_causes_of_spike:
+  - cause: Produto premium em destaque (Aurora, PDA Expert com oferta)
+    investigate_source: tabela eventos_negocio tipo=produto
+  - cause: Sprint de upsell antes do fechamento
+
+supported_periods:
+  - last_7_days
+  - last_14_days
+  - last_30_days
+  - this_week
+  - this_month
+  - this_quarter
+  - mtd
+  - qtd
+  - ytd
+  - custom
+
+forecast_enabled: false

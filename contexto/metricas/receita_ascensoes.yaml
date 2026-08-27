@@ -1,0 +1,72 @@
+metric: receita_ascensoes
+display_name: Receita Ascensões
+description: |
+  Receita reconhecida no período proveniente de ascensão (upgrade de plano
+  de cliente existente: Starter→Pro, Pro→anual, etc).
+
+sql_template: |
+  SELECT SUM(valor) AS valor
+  FROM hub
+  WHERE tipo_venda = 'Ascensao'
+    AND assinatura = 'Assinado'
+    AND ano != 1899
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_referencia_fechamento_date
+source_tables: [hub]
+
+dimensions:
+  - name: closer
+    column: closer
+  - name: produto_origem
+    column: produto_origem
+  - name: produto_destino
+    column: produto_destino
+
+default_filters:
+  - tipo_venda = 'Ascensao'
+  - assinatura = 'Assinado'
+  - ano != 1899
+
+unit: BRL
+format: currency_brl
+
+goal:
+  metric: meta_receita_ascensoes
+  field: meta_receita_ascensoes
+  comparison: greater_or_equal
+
+indicator_type: lagging
+discussion_cadence: [semanal, mensal, trimestral]
+north_star_contribution: 0.20
+
+owner: revops@orbitaedu.com.br
+update_cadence: daily
+critical: true
+
+related_metrics:
+  - receita_total
+  - receita_vendas_novas
+
+common_causes_of_drop:
+  - cause: Falta de programa estruturado de upgrade
+  - cause: Concorrência com renovação (cliente opta por uma das duas)
+    investigate_metric: receita_renovacoes
+  - cause: Pipeline de ascensão fraco (poucos clientes em D-30 a D-0 do término)
+
+common_causes_of_spike:
+  - cause: Campanha interna de upgrade
+    investigate_source: tabela eventos_negocio tipo=campanha
+  - cause: Lançamento de produto premium novo
+    investigate_source: tabela eventos_negocio tipo=produto
+
+supported_periods:
+  - last_30_days
+  - this_month
+  - this_quarter
+  - mtd
+  - qtd
+  - ytd
+  - custom
+
+forecast_enabled: true

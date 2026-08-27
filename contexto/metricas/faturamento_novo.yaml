@@ -1,0 +1,74 @@
+# Corte Novo × Recorrente — agrega Aquisição + Ascensão (dinheiro novo)
+# Decisão #12 do levantamento_preprocessamento_areas.md (v7)
+metric: faturamento_novo
+display_name: Faturamento Novo
+description: |
+  Faturamento bruto (Montante) das categorias **Aquisição + Ascensão**.
+  Representa dinheiro novo entrando — cliente novo (Aquisição) ou cliente
+  existente subindo de tier (Ascensão, ex: Starter→PRO, PRO→AUR).
+
+  Não inclui Renovação (mesmo tier) — essa entra em `faturamento_recorrente`.
+  Marketing NÃO soma — é etapa 0 do funil (investimento → ROI).
+
+sql_template: |
+  SELECT SUM(valor) AS valor
+  FROM hub
+  WHERE assinatura = 'Assinado'
+    AND ano != 1899
+    AND (
+      tipo_venda ILIKE '%Nova Venda PDA%'
+      OR tipo_venda ILIKE '%Ascensao%'
+      OR tipo_venda ILIKE '%Ascensão%'
+    )
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_referencia_fechamento_date
+source_tables: [hub]
+
+dimensions:
+  - name: tipo_venda
+    column: tipo_venda
+  - name: categoria
+    column: tipo_venda            # canonicalizado em api/_lib/categorias.py
+  - name: closer
+    column: closer
+  - name: produto
+    column: produto
+
+default_filters:
+  - assinatura = 'Assinado'
+  - ano != 1899
+
+unit: BRL
+format: currency_brl
+
+indicator_type: lagging
+discussion_cadence: [diario, semanal, mensal, trimestral]
+north_star_contribution: 0.6   # Novo é a tração estratégica do negócio
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: true
+
+related_metrics:
+  - receita_total
+  - receita_vendas_novas
+  - receita_ascensoes
+  - faturamento_recorrente
+  - faturamento_global
+
+supported_periods:
+  - today
+  - yesterday
+  - last_7_days
+  - last_14_days
+  - last_30_days
+  - this_week
+  - this_month
+  - this_quarter
+  - mtd
+  - qtd
+  - ytd
+  - custom
+
+forecast_enabled: true

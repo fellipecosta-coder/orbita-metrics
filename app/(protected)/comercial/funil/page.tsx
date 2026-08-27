@@ -1,0 +1,25 @@
+"use client"
+
+import { useDashboard } from "@/hooks/use-dashboard"
+import { ViewFunilAnalise } from "@/components/comercial/view-funil-analise"
+import { SkeletonHub } from "@/components/ui/skeleton-block"
+import Link from "next/link"
+
+export default function FunilPage() {
+  const { filters, loading } = useDashboard()
+
+  if (loading) return <SkeletonHub />
+
+  return (
+    <main className="view-enter mx-auto max-w-[1440px] px-8 py-6">
+      <div className="mb-5 flex items-center gap-3">
+        <Link href="/comercial" className="text-[12px] text-muted-foreground hover:text-foreground transition-colors">
+          Comercial
+        </Link>
+        <span className="text-xs text-muted-foreground/30">/</span>
+        <span className="text-[12px] font-semibold tracking-tight">Funil</span>
+      </div>
+      <ViewFunilAnalise year={filters.year} month={filters.month} />
+    </main>
+  )
+}

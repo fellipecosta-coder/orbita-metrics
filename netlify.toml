@@ -1,0 +1,29 @@
+# Deploy da demo pública (Next.js 16, App Router).
+#
+# O runtime de Next da Netlify é necessário: as rotas de API leem query params
+# (período, ano, mês), então não dá para exportar como site 100% estático —
+# `output: 'export'` descartaria esses handlers e quebraria os filtros de data.
+#
+# Não há variáveis de ambiente obrigatórias: a demo não fala com banco nem com
+# nenhuma API externa. O modo demo é ligado em código (lib/demo/mode.ts).
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Evita que o build falhe por peer deps durante o npm install da Netlify.
+  NPM_FLAGS = "--no-audit --no-fund"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Cabeçalhos básicos de segurança — a demo é pública, mas não precisa ser
+# embutível em iframe de terceiros.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

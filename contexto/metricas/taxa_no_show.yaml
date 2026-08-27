@@ -1,0 +1,76 @@
+metric: taxa_no_show
+display_name: Taxa de No-show
+description: |
+  Percentual de agendamentos que NÃO compareceram à sessão.
+  Fonte autoritativa: Cal.com timeStatus (NUNCA usar noShowHost ou noShowGuestsCount).
+  No-show = timeStatus = 'uncompleted'.
+
+sql_template: |
+  SELECT
+    COUNT(*) FILTER (WHERE comparecimento = 'Não compareceu')::numeric
+    / NULLIF(COUNT(*) FILTER (WHERE comparecimento IN ('Compareceu', 'Não compareceu')), 0) AS valor
+  FROM agendamentos
+  WHERE 1=1
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_reuniao
+source_tables: [agendamentos]
+
+dimensions:
+  - name: closer
+    column: closer
+  - name: sdr
+    column: sdr
+  - name: funil
+    column: funil
+  - name: qualificacao_marketing
+    column: qualificacao_marketing
+
+default_filters:
+  - "comparecimento IN ('Compareceu', 'Não compareceu')"
+
+unit: percentage
+format: percentage_1dp
+
+goal:
+  metric: meta_taxa_no_show_max
+  field: meta_taxa_no_show_max
+  comparison: less_or_equal
+
+indicator_type: leading
+discussion_cadence: [diario, semanal]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: true
+
+related_metrics:
+  - taxa_conversao_agendamento_venda
+  - agendamentos_por_sdr
+
+common_causes_of_spike:
+  - cause: Slots de horário ruins concentrados (manhã cedo / tarde tarde)
+    investigate_dimension: hora_reuniao
+  - cause: Qualidade de lead caindo (mais Neutros)
+    investigate_dimension: score_lead
+  - cause: Falta de confirmação 24h antes
+  - cause: Lead de campanha externa fria
+    investigate_dimension: canal_origem
+  - cause: Período de feriado / sazonalidade
+    investigate_source: tabela eventos_negocio tipo=externo
+
+common_causes_of_drop:
+  - cause: SDRs ativando processo de confirmação 24h antes
+  - cause: PIX de compromisso implantado em mais leads
+
+supported_periods:
+  - last_7_days
+  - last_14_days
+  - last_30_days
+  - this_week
+  - this_month
+  - mtd
+  - custom
+
+forecast_enabled: false

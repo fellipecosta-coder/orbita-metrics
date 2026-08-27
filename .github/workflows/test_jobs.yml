@@ -1,0 +1,34 @@
+name: Tests (jobs Python)
+
+# Cobre os testes puros (sem banco/rede) da camada de sync/canonicalização —
+# a CI atual só rodava Node. Roda em PR/push que toquem nesses caminhos.
+on:
+  pull_request:
+    paths:
+      - "scripts/jobs/**"
+      - "api/shared_constants.py"
+      - "api/_lib/**"
+      - ".github/workflows/test_jobs.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/jobs/**"
+      - "api/shared_constants.py"
+      - "api/_lib/**"
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: jobs/_sync_common + parser CS Slack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Mesmas libs leves dos crons de sync (sem pandas — ver shared_constants).
+      - run: pip install requests psycopg2-binary python-dotenv
+      - name: test _sync_common (canônicos)
+        run: python scripts/jobs/test_sync_common.py
+      - name: test sync_vendas_cs_slack (3 templates AUR)
+        run: python scripts/jobs/test_sync_vendas_cs_slack.py

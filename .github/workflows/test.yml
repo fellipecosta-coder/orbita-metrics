@@ -1,0 +1,72 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  unit:
+    name: Unit + typecheck (Vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      # `npm install` em vez de `npm ci`: lock gerado no macOS arm64 omite optional
+      # deps Linux-only (`@emnapi/runtime`, `@emnapi/core` 1.10.0 — usadas por
+      # bindings NAPI-RS). `npm ci` exige sync estrita e quebra. `npm install`
+      # auto-reconcilia sem perder determinismo das deps declaradas em package.json.
+      - run: npm install --no-audit --no-fund --prefer-offline
+      - run: npm run typecheck
+      - run: npm test
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    needs: unit
+    timeout-minutes: 15
+    env:
+      DEV_BYPASS_AUTH: "true"
+      DEV_BYPASS_EMAIL: ferramentas@orbitaedu.com.br
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      # `npm install` em vez de `npm ci`: lock gerado no macOS arm64 omite optional
+      # deps Linux-only (`@emnapi/runtime`, `@emnapi/core` 1.10.0 — usadas por
+      # bindings NAPI-RS). `npm ci` exige sync estrita e quebra. `npm install`
+      # auto-reconcilia sem perder determinismo das deps declaradas em package.json.
+      - run: npm install --no-audit --no-fund --prefer-offline
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright tests
+        run: npm run test:e2e
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  notify:
+    name: Alerta Slack se algo falhou
+    runs-on: ubuntu-latest
+    needs: [unit, e2e]
+    if: failure()
+    steps:
+      - name: Slack notify
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+            -d '{"text":":rotating_light: CRÍTICO: Pipeline falhou no Órbita METRICS (branch `${{ github.ref_name }}`, commit `${{ github.sha }}`). Deploy bloqueado. <https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}|Ver run>"}' \
+            "$SLACK_WEBHOOK_URL"
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

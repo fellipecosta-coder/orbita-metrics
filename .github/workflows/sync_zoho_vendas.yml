@@ -1,0 +1,44 @@
+name: Sync Zoho Vendas (Stage=Ganho → vendas)
+
+on:
+  schedule:
+    # 06:00 UTC = 03:00 BRT (antes de sync_comparecimentos às 06:30 e do briefing das 09:00)
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Janela em dias (default 60)"
+        required: false
+      dry_run:
+        description: "Se 'true', não escreve no DB"
+        required: false
+        default: "false"
+
+concurrency:
+  group: sync-zoho-vendas
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests psycopg2-binary python-dotenv
+      - run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.days }}" ]; then
+            ARGS="$ARGS --days ${{ github.event.inputs.days }}"
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          python scripts/jobs/sync_zoho_vendas.py $ARGS
+        env:
+          ZOHO_CLIENT_ID: ${{ secrets.ZOHO_CLIENT_ID }}
+          ZOHO_CLIENT_SECRET: ${{ secrets.ZOHO_CLIENT_SECRET }}
+          ZOHO_REFRESH_TOKEN: ${{ secrets.ZOHO_REFRESH_TOKEN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

@@ -1,0 +1,73 @@
+metric: agendamentos_realizados
+display_name: Agendamentos Realizados
+description: |
+  Quantidade de sessões que de fato aconteceram (lead compareceu) no período.
+  Diferente de agendamentos_por_sdr (que conta o que foi agendado independente do resultado).
+  Indicador mais próximo da boca do funil de conversão — é o denominador real da taxa de conversão.
+
+sql_template: |
+  SELECT COUNT(*) AS valor
+  FROM agendamentos
+  WHERE comparecimento = 'Compareceu'
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_reuniao
+source_tables: [agendamentos]
+
+dimensions:
+  - name: closer
+    column: closer
+  - name: sdr
+    column: sdr
+  - name: funil
+    column: funil
+
+default_filters:
+  - "comparecimento = 'Compareceu'"
+
+unit: count
+format: integer
+
+goal: null
+
+indicator_type: leading
+discussion_cadence: [diario, semanal]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: false
+
+related_metrics:
+  - agendamentos_por_sdr
+  - taxa_comparecimento
+  - taxa_no_show
+  - taxa_conversao_agendamento_venda
+  - volume_vendas_novas
+
+common_causes_of_drop:
+  - cause: Queda em agendamentos totais (SDR agendando menos)
+    investigate_metric: agendamentos_por_sdr
+  - cause: Spike de no-show (agendamentos existem mas leads não aparecem)
+    investigate_metric: taxa_no_show
+  - cause: Feriado ou período de sazonalidade baixa
+    investigate_source: tabela eventos_negocio tipo=externo
+
+common_causes_of_spike:
+  - cause: Campanha trazendo volume maior de leads qualificados
+    investigate_source: tabela eventos_negocio tipo=campanha
+  - cause: SDR novo iniciando rotina de agendamentos
+    investigate_source: tabela eventos_negocio tipo=contratacao
+
+supported_periods:
+  - today
+  - yesterday
+  - last_7_days
+  - last_14_days
+  - last_30_days
+  - this_week
+  - this_month
+  - mtd
+  - custom
+
+forecast_enabled: false

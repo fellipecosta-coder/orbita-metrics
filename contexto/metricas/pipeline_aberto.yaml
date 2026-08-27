@@ -1,0 +1,75 @@
+metric: pipeline_aberto
+display_name: Pipeline Aberto
+description: |
+  Soma do valor potencial dos deals abertos (não Ganho/Perdido/Inativo)
+  com atividade nos últimos 60 dias. Indicador líder de receita futura.
+
+sql_template: |
+  -- Proxy enquanto não há tabela `deals` (CRM aberto): contamos agendamentos
+  -- com data_reuniao no futuro como pipeline aberto.
+  -- Como não temos valor_potencial estimado, retornamos COUNT como valor.
+  SELECT COUNT(*)::numeric AS valor
+  FROM agendamentos
+  WHERE comparecimento = 'Aguardando'
+    AND data_reuniao >= CURRENT_DATE
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_entrada
+source_tables: [agendamentos]
+
+dimensions:
+  - name: closer
+    column: closer
+  - name: sdr
+    column: sdr
+  - name: funil
+    column: funil
+  - name: qualificacao_marketing
+    column: qualificacao_marketing
+
+default_filters:
+  - "comparecimento = 'Aguardando'"
+  - "data_reuniao >= CURRENT_DATE"
+
+unit: BRL
+format: currency_brl
+
+goal:
+  metric: meta_pipeline_min
+  field: meta_pipeline_min
+  comparison: greater_or_equal
+
+indicator_type: leading
+discussion_cadence: [diario, semanal]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: true
+
+related_metrics:
+  - receita_vendas_novas
+  - agendamentos_por_sdr
+
+common_causes_of_drop:
+  - cause: Entrada de leads caiu
+    investigate_metric: agendamentos_por_sdr
+  - cause: SDRs não ativando "Novo Deal" rápido
+    investigate_source: decisão 2026-03-09
+  - cause: Limpeza recente do CRM (regra 60 dias)
+    investigate_source: decisão 2026-01-19
+  - cause: Fim de campanha pontual
+    investigate_source: tabela eventos_negocio tipo=campanha
+
+common_causes_of_spike:
+  - cause: Campanha de marketing em curso
+  - cause: Lançamento de produto
+
+supported_periods:
+  - today
+  - yesterday
+  - this_week
+  - mtd
+  - custom
+
+forecast_enabled: false

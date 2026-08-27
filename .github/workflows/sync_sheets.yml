@@ -1,0 +1,42 @@
+name: Sync Sheets (Planilha Unificada Órbita)
+
+on:
+  schedule:
+    # 05:00 BRT = 08:00 UTC (após sync vendas/pautas Slack das 04h)
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Abas (csv) — ex: vendas,trafego. Vazio = todas."
+        required: false
+      dry_run:
+        description: "Dry-run (true/false)"
+        required: false
+        default: "false"
+
+concurrency:
+  group: sync-sheets
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install gspread oauth2client psycopg2-binary python-dotenv
+      - run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.only }}" ]; then
+            ARGS="$ARGS --only ${{ github.event.inputs.only }}"
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          python scripts/jobs/sync_sheets.py $ARGS
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

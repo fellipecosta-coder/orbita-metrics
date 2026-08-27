@@ -1,0 +1,17 @@
+# requirements.txt — instalado pela VERCEL (funções Python: api/v2.py + ativas).
+# Mantém só o que as funções ativas importam (gspread/oauth2client/pandas p/ as
+# 4 funções legadas de Sheets; fastapi stack p/ v2). Libs pesadas exclusivas dos
+# jobs batch (scikit-learn, pyarrow ~250 MB) ficam em requirements-jobs.txt p/
+# não estourar o limite de bundle da Vercel.
+gspread==6.1.4
+oauth2client==4.1.3
+pandas==2.2.3
+numpy==2.2.6
+requests==2.32.3
+
+# FastAPI stack (api/v2.py — endpoints pra dashboard)
+fastapi==0.115.5
+asyncpg==0.30.0
+httpx==0.27.2
+pydantic==2.9.2
+PyYAML==6.0.2

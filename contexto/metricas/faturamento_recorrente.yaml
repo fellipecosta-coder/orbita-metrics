@@ -1,0 +1,70 @@
+# Corte Novo × Recorrente — Renovações (mesmo tier)
+# Decisão #12 do levantamento_preprocessamento_areas.md (v7)
+metric: faturamento_recorrente
+display_name: Faturamento Recorrente
+description: |
+  Faturamento bruto (Montante) da categoria **Renovação** — recompra do cliente
+  no mesmo tier (Renovação Mentoria · Renovação AUR). Sustenta a base.
+
+  Para CS (renovação/ascensão), o filtro de assinatura é relaxado para
+  `assinatura IN ('Assinado','Pendente')` enquanto o refresh Jan–Abr 2026
+  do Hub não sobe ([decisão #7 do levantamento](../../docs/levantamento_preprocessamento_areas.md)).
+
+sql_template: |
+  SELECT SUM(valor) AS valor
+  FROM hub
+  WHERE assinatura IN ('Assinado', 'Pendente')
+    AND ano != 1899
+    AND (
+      tipo_venda ILIKE '%Renovacao%'
+      OR tipo_venda ILIKE '%Renovação%'
+    )
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_referencia_fechamento_date
+source_tables: [hub]
+
+dimensions:
+  - name: tipo_venda
+    column: tipo_venda
+  - name: categoria
+    column: tipo_venda            # canonicalizado em api/_lib/categorias.py
+  - name: produto
+    column: produto
+
+default_filters:
+  - assinatura IN ('Assinado', 'Pendente')
+  - ano != 1899
+
+unit: BRL
+format: currency_brl
+
+indicator_type: lagging
+discussion_cadence: [semanal, mensal, trimestral]
+north_star_contribution: 0.4   # Recorrente sustenta — peso menor que Novo
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: true
+
+related_metrics:
+  - receita_total
+  - receita_renovacoes
+  - faturamento_novo
+  - faturamento_global
+
+supported_periods:
+  - today
+  - yesterday
+  - last_7_days
+  - last_14_days
+  - last_30_days
+  - this_week
+  - this_month
+  - this_quarter
+  - mtd
+  - qtd
+  - ytd
+  - custom
+
+forecast_enabled: true

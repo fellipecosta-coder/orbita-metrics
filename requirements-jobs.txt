@@ -1,0 +1,7 @@
+# requirements-jobs.txt — deps dos JOBS BATCH (GitHub Actions).
+# SUPERSET do requirements.txt: tudo que a Vercel instala + as libs pesadas
+# que SÓ os jobs usam (scikit-learn, pyarrow). Manter essas fora do
+# requirements.txt evita estourar o limite de bundle (~250 MB) da função Vercel.
+-r requirements.txt
+scikit-learn==1.6.1
+pyarrow==18.0.0

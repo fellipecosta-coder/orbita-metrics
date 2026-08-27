@@ -1,0 +1,91 @@
+# .vercelignore — controla o que SOBE pro deploy Vercel.
+#
+# Vercel Hobby plan limita a 12 Serverless Functions por deploy.
+# Os 40+ .py em api/ excederiam o limit. Solução: deployar só os
+# 12 que respondem requests HTTP relevantes; os outros rodam em
+# GitHub Actions e ficam excluídos do bundle.
+
+# === Diretórios não-código / docs ===
+/_carga_inicial/
+/_relatorios/
+/_vendas_correcao/
+/CONTEXTO REUNIOES/
+*.pdf
+*.xlsx
+*.csv
+
+# === Subdirs de helpers / monitors / templates (nunca foram functions) ===
+# NOTA: api/services/ e api/infrastructure/ NÃO são mais ignorados — os webhooks
+# consolidados no FastAPI (_fastapi/routes/webhooks.py) importam cal_service/
+# tldv_service/slack_service + supabase_client/tldv_client. O Vercel só empacota
+# os módulos efetivamente importados (tracing); o resto sobe mas não vai no bundle.
+/api/templates/
+/api/zoho_monitor/
+/api/umbler_monitor/
+/api/__pycache__/
+/api/_utils/
+
+# === Scripts batch / cron / webhook secundário em api/ — rodam só em GHA ===
+/api/_*.py
+/api/abordagem_*.py
+/api/alert.py
+/api/audit_ganho.py
+/api/cal_daily_report.py
+/api/chats_sem_resposta.py
+# api/config.py NÃO é mais ignorado — cal_service/tldv_service importam constantes dele.
+# Webhooks consolidados no FastAPI (api/v2.py via _fastapi/routes/webhooks.py) —
+# excluídos como funções autônomas p/ caber no limite de 12 do Hobby (eram 8 py → 5):
+/api/cal_webhook.py
+/api/tldv_webhook.py
+/api/umbler_webhook.py
+# CRÍTICO: dashboard_data.py estava virando catch-all em prod e sequestrando
+# /api/produto, /api/me, /api/conversations etc. Excluir.
+/api/dashboard_data.py
+# individual_data e reunioes_data migrados p/ TS (app/api/*/route.ts, lêem DB
+# canônico). Excluir os Python (senão conflitam no routing + custam slots). Fase 4.
+/api/individual_data.py
+/api/reunioes_data.py
+/api/daily_sheets_report.py
+/api/daily_umbler_report.py
+/api/eventos_summary.py
+/api/funnel_analysis.py
+# PROBLEMÁTICO: produto_summary retornava mock 'placeholder' E sequestrava
+# o roteamento de /api/produto, ofuscando o TS handler real. Excluído.
+/api/produto_summary.py
+/api/comercial_summary.py
+/api/marketing_summary.py
+/api/hourly_check.py
+/api/hub_summary.py
+/api/intelligence_data.py
+/api/morning_alert.py
+/api/notify.py
+/api/pipeline_report.py
+/api/pipeline_run.py
+/api/relatorio_bot_umbler.py
+/api/rh_summary.py
+/api/shared_constants.py
+/api/stale_leads_report.py
+/api/sync_api4com.py
+/api/sync_comparecimentos.py
+/api/zoho_comparecimentos.py
+/api/zoho_pipeline.py
+
+# === Functions Vercel ATIVAS (9, com folga até limit Hobby de 12) ===
+# api/v2.py            — FastAPI (endpoints novos com cache)
+# api/daily_control.py
+# api/umbler_realtime.py
+# (dashboard_data, individual_data e reunioes_data agora são route handlers TS)
+# api/tldv_webhook.py
+# api/cal_webhook.py
+# api/umbler_webhook.py
+#
+# REMOVIDOS (eram mock 'placeholder' que sequestravam routing TS):
+# - produto_summary.py  → /api/produto (TS) agora responde com dados reais
+# - comercial_summary.py
+# - marketing_summary.py
+
+# === Cache local ===
+.next/cache
+__pycache__/
+.venv/
+.venv-rag/

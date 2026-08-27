@@ -1,0 +1,97 @@
+metric: receita_vendas_novas
+display_name: Receita Vendas Novas
+description: |
+  Receita reconhecida no período proveniente de novas assinaturas
+  (aquisição de cliente novo, não inclui upgrade nem renovação).
+
+sql_template: |
+  SELECT SUM(valor) AS valor
+  FROM hub
+  WHERE tipo_venda = 'Nova'
+    AND assinatura = 'Assinado'
+    AND ano != 1899
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_referencia_fechamento_date
+source_tables: [hub]
+
+dimensions:
+  - name: closer
+    column: closer
+  - name: sdr
+    column: sdr
+  - name: produto
+    column: produto
+  - name: canal_origem
+    column: canal_origem
+  - name: forma_pagamento
+    column: forma_pagamento
+
+default_filters:
+  - tipo_venda = 'Nova'
+  - assinatura = 'Assinado'
+  - ano != 1899
+
+unit: BRL
+format: currency_brl
+
+goal:
+  metric: meta_receita_vendas_novas
+  field: meta_receita_vendas_novas
+  comparison: greater_or_equal
+
+indicator_type: lagging
+discussion_cadence: [diario, semanal, mensal, trimestral]
+north_star_contribution: 0.55
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: true
+
+related_metrics:
+  - taxa_no_show
+  - taxa_conversao_agendamento_venda
+  - ticket_medio_vendas_novas
+  - vendas_por_closer
+  - agendamentos_por_sdr
+  - pipeline_aberto
+
+common_causes_of_drop:
+  - cause: Spike em no-show
+    investigate_metric: taxa_no_show
+    typical_signature: taxa_no_show > 1.5 × baseline_30d
+  - cause: Closer-chave ausente ou abaixo da meta
+    investigate_metric: vendas_por_closer
+    typical_signature: top_3_closers contribuição < 60% do usual
+  - cause: Queda em qualidade ou volume de leads MQL
+    investigate_metric: agendamentos_por_sdr
+    typical_signature: queda WoW > 15% em agendamentos
+  - cause: Mudança em mix de canal de origem
+    investigate_metric: receita_vendas_novas
+    investigate_dimension: canal_origem
+  - cause: Sazonalidade (feriado, férias escolares)
+    investigate_source: tabela eventos_negocio tipo=externo
+
+common_causes_of_spike:
+  - cause: Campanha de marketing ativa
+    investigate_source: tabela eventos_negocio tipo=campanha
+  - cause: Promoção ou desconto pontual
+    investigate_metric: ticket_medio_vendas_novas
+  - cause: Sprint final do mês
+    investigate_source: tabela eventos_negocio tipo=meta_change
+
+supported_periods:
+  - today
+  - yesterday
+  - last_7_days
+  - last_14_days
+  - last_30_days
+  - this_week
+  - this_month
+  - this_quarter
+  - mtd
+  - qtd
+  - ytd
+  - custom
+
+forecast_enabled: true

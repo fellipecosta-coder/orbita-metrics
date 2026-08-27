@@ -1,0 +1,36 @@
+name: Sync Pautas #qg-vendas
+
+on:
+  schedule:
+    # 04:30 BRT = 07:30 UTC (antes do briefing das 06h BRT)
+    - cron: "30 7 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Janela em dias (default 14)"
+        required: false
+
+concurrency:
+  group: sync-pautas-qg
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests anthropic psycopg2-binary python-dotenv
+      - run: |
+          if [ -n "${{ github.event.inputs.days }}" ]; then
+            python scripts/jobs/sync_pautas_qg.py --days "${{ github.event.inputs.days }}"
+          else
+            python scripts/jobs/sync_pautas_qg.py
+          fi
+        env:
+          SLACK_READ_TOKEN: ${{ secrets.SLACK_READ_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

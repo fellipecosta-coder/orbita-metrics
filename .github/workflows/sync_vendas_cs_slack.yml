@@ -1,0 +1,48 @@
+name: Sync Vendas CS Slack (#renovações + #novas-vendas-atm → cs_renovacoes_ascensoes)
+
+on:
+  schedule:
+    # 07:15 UTC = 04:15 BRT (depois do sync_vendas_slack às 07:00)
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Janela em dias (default 90)"
+        required: false
+      dry_run:
+        description: "Se 'true', não escreve no DB"
+        required: false
+        default: "false"
+      channels:
+        description: "Subset de canais (csv: renovacoes,atm). Default = ambos."
+        required: false
+
+concurrency:
+  group: sync-vendas-cs-slack
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests psycopg2-binary python-dotenv
+      - run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.days }}" ]; then
+            ARGS="$ARGS --days ${{ github.event.inputs.days }}"
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ -n "${{ github.event.inputs.channels }}" ]; then
+            ARGS="$ARGS --channels ${{ github.event.inputs.channels }}"
+          fi
+          python scripts/jobs/sync_vendas_cs_slack.py $ARGS
+        env:
+          SLACK_READ_TOKEN: ${{ secrets.SLACK_READ_TOKEN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

@@ -1,0 +1,71 @@
+metric: taxa_comparecimento
+display_name: Taxa de Comparecimento
+description: |
+  Percentual de agendamentos em que o lead efetivamente compareceu à sessão.
+  É o complemento direto de taxa_no_show: comparecimento = 1 - no_show.
+  Mais intuitivo pra comunicar evolução positiva ("passamos de 65% pra 72% de show rate").
+  Fonte autoritativa: Cal.com timeStatus. Exclui registros ainda em 'Aguardando'.
+
+sql_template: |
+  SELECT
+    COUNT(*) FILTER (WHERE comparecimento = 'Compareceu')::numeric
+    / NULLIF(COUNT(*) FILTER (WHERE comparecimento IN ('Compareceu', 'Não compareceu')), 0) AS valor
+  FROM agendamentos
+  WHERE comparecimento IN ('Compareceu', 'Não compareceu')
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_reuniao
+source_tables: [agendamentos]
+
+dimensions:
+  - name: closer
+    column: closer
+  - name: sdr
+    column: sdr
+  - name: funil
+    column: funil
+
+default_filters:
+  - "comparecimento IN ('Compareceu', 'Não compareceu')"
+
+unit: percentage
+format: percentage_1dp
+
+goal: null
+
+indicator_type: leading
+discussion_cadence: [diario, semanal]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: false
+
+related_metrics:
+  - taxa_no_show
+  - taxa_conversao_agendamento_venda
+  - agendamentos_realizados
+
+common_causes_of_drop:
+  - cause: Qualificação de lead piorando (mais neutros/frios sendo agendados)
+    investigate_metric: agendamentos_por_sdr
+    investigate_dimension: score_lead
+  - cause: Distribuição de horários inadequada
+  - cause: Processo de confirmação 24h não executado
+  - cause: Canal de origem de leads de baixa qualidade
+    investigate_dimension: canal_origem
+
+common_causes_of_spike:
+  - cause: Implantação de PIX de compromisso
+  - cause: Melhora no processo de confirmação de agendamentos
+
+supported_periods:
+  - last_7_days
+  - last_14_days
+  - last_30_days
+  - this_week
+  - this_month
+  - mtd
+  - custom
+
+forecast_enabled: false

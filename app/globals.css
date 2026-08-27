@@ -1,0 +1,731 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Órbita Metrics v3 — Unified Design System
+ * ────────────────────────────────────────
+ * Merges: Órbita Design System (aurora, glassmorphic) + Dashboard Gerencial v2 tokens
+ *
+ * VISUAL HIERARCHY:
+ *   Hero: 36-48px   (main number)
+ *   Title: 20-24px  (section)
+ *   Metric: 18-20px (card values)
+ *   Body: 13-14px   (prose)
+ *   Label: 10-11px  (uppercase labels)
+ *   Caption: 9px    (timestamps)
+ */
+
+:root {
+    /* LIGHT theme — Chatform style (branco + azul accent) */
+    --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+    --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+    /* Backgrounds */
+    --background: #ffffff;
+    --foreground: #0a0a0a;
+    --card: #ffffff;
+    --card-foreground: #0a0a0a;
+    --popover: #ffffff;
+    --popover-foreground: #0a0a0a;
+
+    /* Accent azul Chatform */
+    --primary: #2563eb;
+    --primary-foreground: #ffffff;
+    --secondary: #f4f4f5;
+    --secondary-foreground: #18181b;
+    --muted: #f4f4f5;
+    --muted-foreground: #71717a;
+    --accent: #eff6ff;
+    --accent-foreground: #2563eb;
+
+    /* Signals */
+    --destructive: #dc2626;
+    --signal-danger: #ef4444;
+    --signal-success: #16a34a;
+    --signal-warning: #d97706;
+
+    /* Órbita brand */
+    --orbita-accent: #5B54E8;
+    --orbita-accent-soft: rgba(91, 84, 232, 0.10);
+
+    /* Structure */
+    --border: #e4e4e7;
+    --input: #e4e4e7;
+    --ring: #2563eb;
+
+    /* Charts */
+    --chart-1: #2563eb;
+    --chart-2: #a855f7;
+    --chart-3: #16a34a;
+    --chart-4: #d97706;
+    --chart-5: #ec4899;
+
+    --radius: 0.75rem;
+
+    /* Sidebar — Chatform-style light */
+    --sidebar: #fafafa;
+    --sidebar-foreground: #0a0a0a;
+    --sidebar-primary: #2563eb;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #eff6ff;
+    --sidebar-accent-foreground: #2563eb;
+    --sidebar-border: #e4e4e7;
+    --sidebar-ring: #2563eb;
+}
+
+.dark {
+    /* DARK theme — refinado com mesmo azul accent */
+    --background: #0a0a0a;
+    --foreground: #fafafa;
+    --card: #131316;
+    --card-foreground: #fafafa;
+    --popover: #1a1a1d;
+    --popover-foreground: #fafafa;
+
+    --primary: #3b82f6;
+    --primary-foreground: #ffffff;
+    --secondary: rgba(255, 255, 255, 0.05);
+    --secondary-foreground: #fafafa;
+    --muted: rgba(255, 255, 255, 0.04);
+    --muted-foreground: #a1a1aa;
+    --accent: rgba(59, 130, 246, 0.12);
+    --accent-foreground: #93c5fd;
+
+    --destructive: #ef4444;
+    --signal-danger: #ef4444;
+    --signal-success: #22c55e;
+    --signal-warning: #f59e0b;
+
+    --border: rgba(255, 255, 255, 0.08);
+    --input: rgba(255, 255, 255, 0.10);
+    --ring: #3b82f6;
+
+    --chart-1: #3b82f6;
+    --chart-2: #a855f7;
+    --chart-3: #22c55e;
+    --chart-4: #f59e0b;
+    --chart-5: #ec4899;
+
+    --sidebar: #0d0d10;
+    --sidebar-foreground: #fafafa;
+    --sidebar-primary: #3b82f6;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: rgba(59, 130, 246, 0.12);
+    --sidebar-accent-foreground: #93c5fd;
+    --sidebar-border: rgba(255, 255, 255, 0.06);
+    --sidebar-ring: #3b82f6;
+}
+
+@theme inline {
+    --font-sans: var(--font-sans);
+    --font-heading: var(--font-sans);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+    --color-signal-danger: var(--signal-danger);
+    --color-signal-success: var(--signal-success);
+    --color-signal-warning: var(--signal-warning);
+    --color-orbita-accent: var(--orbita-accent);
+
+    /* Fluid typography (Tamagui-inspired scale) */
+    --font-size-hero: clamp(2rem, 2vw + 1.5rem, 3rem);
+    --font-size-title: clamp(1.125rem, 0.5vw + 1rem, 1.375rem);
+    --font-size-metric: clamp(1rem, 0.3vw + 0.9rem, 1.25rem);
+    --font-size-body: 0.8125rem;
+    --font-size-label: 0.625rem;
+    --font-size-caption: 0.5625rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    overflow-x: hidden;
+  }
+  html {
+    @apply font-sans;
+    scrollbar-gutter: stable;
+  }
+
+  /* ── Scroll fundamentals ── */
+  /* Aplique `data-scroller` em qualquer container com overflow-y-auto
+     (ex.: <main> da shell) para herdar comportamento e visual unificados. */
+  [data-scroller] {
+    overscroll-behavior-y: contain;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color:
+      color-mix(in srgb, var(--border) 70%, transparent)
+      transparent;
+  }
+  [data-scroller]::-webkit-scrollbar { width: 10px; height: 10px; }
+  [data-scroller]::-webkit-scrollbar-track { background: transparent; }
+  [data-scroller]::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--border) 90%, transparent);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+    transition: background 0.15s ease;
+  }
+  [data-scroller]::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--muted-foreground) 60%, transparent);
+    background-clip: padding-box;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-scroller] { scroll-behavior: auto; }
+  }
+
+  /* ── Órbita Typography Scale ── */
+  .text-hero { font-size: var(--font-size-hero); line-height: 1; }
+  .text-title { font-size: var(--font-size-title); line-height: 1.2; }
+  .text-metric { font-size: var(--font-size-metric); line-height: 1.2; }
+  .text-body { font-size: var(--font-size-body); line-height: 1.5; }
+  .text-label { font-size: var(--font-size-label); line-height: 1; letter-spacing: 0.15em; text-transform: uppercase; }
+  .text-caption { font-size: var(--font-size-caption); line-height: 1.4; }
+
+  /* ── Tabular numbers ── */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* ── Card hover (frosted glass) ── */
+  .card-hover {
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    backdrop-filter: blur(12px);
+  }
+
+  /* ── Neon accents ── */
+  /* Brand mark prata corporativo */
+  .text-neon-brand {
+    background: linear-gradient(180deg, #f4f4f5 0%, #9ca3af 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Glow externo suave — versão *-on é always-on (avatar, CTA); versão
+     sem sufixo dispara no :hover. cn() aplica direto sem precisar de
+     prefixo Tailwind. */
+  .neon-glow-primary,
+  .neon-glow-cyan,
+  .neon-glow-violet,
+  .neon-glow-emerald,
+  .neon-glow-amber {
+    transition: box-shadow 0.35s ease;
+  }
+  .neon-glow-primary:hover,
+  .neon-glow-primary-on {
+    box-shadow:
+      0 0 0 1px rgba(99, 102, 241, 0.30),
+      0 8px 28px -4px rgba(99, 102, 241, 0.35),
+      0 0 18px 1px rgba(217, 70, 239, 0.18);
+  }
+  .neon-glow-cyan:hover,
+  .neon-glow-cyan-on {
+    box-shadow:
+      0 0 0 1px rgba(6, 182, 212, 0.32),
+      0 8px 24px -6px rgba(6, 182, 212, 0.40),
+      0 0 14px 0 rgba(6, 182, 212, 0.20);
+  }
+  .neon-glow-violet:hover,
+  .neon-glow-violet-on {
+    box-shadow:
+      0 0 0 1px rgba(168, 85, 247, 0.32),
+      0 8px 24px -6px rgba(168, 85, 247, 0.40),
+      0 0 14px 0 rgba(217, 70, 239, 0.18);
+  }
+  .neon-glow-emerald:hover,
+  .neon-glow-emerald-on {
+    box-shadow:
+      0 0 0 1px rgba(16, 185, 129, 0.30),
+      0 8px 24px -6px rgba(16, 185, 129, 0.40),
+      0 0 14px 0 rgba(34, 211, 238, 0.16);
+  }
+  .neon-glow-amber:hover,
+  .neon-glow-amber-on {
+    box-shadow:
+      0 0 0 1px rgba(245, 158, 11, 0.32),
+      0 8px 24px -6px rgba(245, 158, 11, 0.40),
+      0 0 14px 0 rgba(251, 146, 60, 0.20);
+  }
+
+  /* Borda gradiente animada (hover sutil em cards) */
+  .neon-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .neon-border::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg,
+      rgba(6, 182, 212, 0.0) 0%,
+      rgba(6, 182, 212, 0.55) 35%,
+      rgba(168, 85, 247, 0.55) 65%,
+      rgba(217, 70, 239, 0.0) 100%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .neon-border:hover::before,
+  .group:hover .neon-border::before {
+    opacity: 1;
+  }
+
+  /* Avatar gradient neon (assistant) */
+  .neon-avatar {
+    background: conic-gradient(
+      from 140deg at 50% 50%,
+      #06b6d4 0deg,
+      #8b5cf6 130deg,
+      #ec4899 240deg,
+      #06b6d4 360deg
+    );
+    color: white;
+  }
+
+  /* OrbitaIcon — anel prata rotativo */
+  @keyframes ring-idle  { to { transform: rotate(360deg); } }
+  @keyframes ring-think { to { transform: rotate(360deg); } }
+
+  /* Texto neon que pulsa muito sutilmente */
+  @keyframes neon-pulse {
+    0%, 100% { opacity: 0.95; }
+    50% { opacity: 1; filter: brightness(1.08); }
+  }
+  .neon-pulse {
+    animation: neon-pulse 3.2s ease-in-out infinite;
+  }
+  .card-hover:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+  }
+
+  /* ── Card refined ── */
+  .card-refined {
+    background: rgba(255, 255, 255, 0.018);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 0.625rem;
+    transition: border-color 0.15s ease;
+  }
+  .card-refined:hover {
+    border-color: rgba(255, 255, 255, 0.07);
+  }
+
+  /* ── Shimmer skeleton ── */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--muted);
+    border-radius: 0.5rem;
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent);
+    animation: shimmer 2s infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* ── Stagger children ── */
+  .stagger-children > * {
+    opacity: 0;
+    transform: translateY(3px);
+    animation: stagger-in 0.2s ease forwards;
+  }
+  .stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+  .stagger-children > *:nth-child(2) { animation-delay: 50ms; }
+  .stagger-children > *:nth-child(3) { animation-delay: 100ms; }
+  .stagger-children > *:nth-child(4) { animation-delay: 150ms; }
+  .stagger-children > *:nth-child(5) { animation-delay: 200ms; }
+  .stagger-children > *:nth-child(6) { animation-delay: 250ms; }
+  @keyframes stagger-in {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── View transition ── */
+  .view-enter {
+    animation: view-in 0.15s ease forwards;
+  }
+  @keyframes view-in {
+    from { opacity: 0.9; transform: translateY(2px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Órbita accent line ── */
+  .orbita-accent {
+    border-left: 2px solid var(--orbita-accent);
+    padding-left: 12px;
+  }
+
+  /* ── Table improvements ── */
+  [data-slot="table-row"] {
+    transition: background-color 0.1s ease;
+  }
+  [data-slot="table-row"]:hover td {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SISTEMA DE LUZ & BRILHO — CFO Design Sprint
+     Porta o vocabulário visual do protótipo:
+     glow azul, grid mascarado, glass cards com
+     depth, emblem halo, accent strips.
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+  /* Background base do app — gradiente sutil no topo */
+  .dark body,
+  body {
+    background: radial-gradient(110% 70% at 50% -15%, #0c0e14 0%, #08080a 55%) !important;
+  }
+
+  /* Glow azul topo (hero de cada página) */
+  .page-glow {
+    pointer-events: none;
+    position: absolute;
+    left: 50%;
+    top: -220px;
+    transform: translateX(-50%);
+    width: min(1100px, 110vw);
+    height: 520px;
+    background: radial-gradient(ellipse at center, rgba(56,100,180,.18) 0%, transparent 70%);
+    z-index: 0;
+  }
+
+  /* Grid de fundo mascarado */
+  .page-grid {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+    background-size: 52px 52px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 15%, transparent 75%);
+    mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 15%, transparent 75%);
+    z-index: 0;
+  }
+
+  /* Wrapper que ativa o glow+grid (relativo) */
+  .page-lit {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Glass card — padrão do protótipo */
+  .glass-card {
+    background: linear-gradient(135deg, rgba(255,255,255,.03) 0%, rgba(255,255,255,.01) 100%);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    backdrop-filter: blur(8px);
+    transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .glass-card:hover {
+    background: linear-gradient(135deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,.02) 100%);
+    border-color: rgba(255,255,255,.14);
+    box-shadow: 0 8px 24px -8px rgba(0,0,0,.5);
+    transform: translateY(-2px);
+  }
+
+  /* Glass card hero (o card featured de destaque) */
+  .glass-hero {
+    background: linear-gradient(135deg, rgba(255,255,255,.03) 0%, rgba(255,255,255,.01) 100%);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+  }
+  .glass-hero:hover {
+    transform: translateY(-1px);
+    border-color: rgba(34,211,238,.28);
+    background: linear-gradient(135deg, rgba(34,211,238,.025) 0%, rgba(255,255,255,.01) 100%);
+    box-shadow: 0 8px 28px -8px rgba(0,0,0,.5);
+  }
+
+  /* Emblem halo — sombra azul do logo cromado */
+  .emblem-halo {
+    box-shadow:
+      0 0 0 4px rgba(255,255,255,.02),
+      0 12px 34px -8px rgba(60,110,200,.45);
+  }
+
+  /* Faixa de KPI — background sutil */
+  .kpi-band {
+    background: rgba(255,255,255,.022);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+  }
+
+  /* Divisor vertical entre KPIs */
+  .kpi-divider {
+    width: 1px;
+    background: rgba(255,255,255,.07);
+    align-self: stretch;
+    margin: 0 22px;
+  }
+
+  /* Accent top strip — tira horizontal colorida no topo do card */
+  .accent-strip {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 2px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  /* Rail (barra de progresso fina) */
+  .rail {
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.07);
+    overflow: hidden;
+  }
+  .rail > i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  /* Section Label (SL) — padrão universal */
+  .sl {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    color: #71717a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Hover row em tabelas */
+  .hover-row {
+    transition: background .12s;
+  }
+  .hover-row:hover {
+    background: rgba(255,255,255,.03);
+  }
+
+  /* Número tabular com tracking apertado */
+  .num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  /* Ring-idle / ring-think — animações do OrbitaIcon (fallback se CSS Module não carregar) */
+  @keyframes ring-idle  { to { transform: rotate(360deg); } }
+  @keyframes ring-think { to { transform: rotate(360deg); } }
+}
+
+/* ────────────────────────────────────────────────────────── */
+/*  Órbita Design System — Aurora, Spotlight, Wordmark            */
+/* ────────────────────────────────────────────────────────── */
+
+.aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.5;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.aurora-1 {
+  width: 600px; height: 600px;
+  top: -200px; left: -100px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.4), transparent 70%);
+  animation: aurora-drift-1 22s ease-in-out infinite;
+}
+
+.aurora-2 {
+  width: 500px; height: 500px;
+  top: -150px; right: -100px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.35), transparent 70%);
+  animation: aurora-drift-2 28s ease-in-out infinite;
+}
+
+.aurora-3 {
+  width: 400px; height: 400px;
+  top: 100px; left: 40%;
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.25), transparent 70%);
+  animation: aurora-drift-3 25s ease-in-out infinite;
+}
+
+@keyframes aurora-drift-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(80px, 60px) scale(1.1); }
+  66%      { transform: translate(-50px, 100px) scale(0.95); }
+}
+@keyframes aurora-drift-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(-60px, 80px) scale(1.05); }
+  66%      { transform: translate(80px, -40px) scale(1.1); }
+}
+@keyframes aurora-drift-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(-100px, -50px) scale(1.15); }
+}
+
+/* ── Mouse-tracking spotlight ── */
+.spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 0%),
+    rgba(255, 255, 255, 0.06),
+    transparent 40%
+  );
+  transition: background 0.1s ease;
+}
+
+/* ── Faint grid overlay ── */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+}
+
+/* ── Animated wordmark ── */
+.wordmark {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  background: linear-gradient(100deg, #fafafa 0%, #fafafa 30%, #ffffff 45%, #a1a1a1 55%, #a1a1a1 100%);
+  background-size: 200% 100%;
+  background-position: 100% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: wordmark-shimmer 6s ease-in-out 3;
+}
+
+@keyframes wordmark-shimmer {
+  0%, 100% { background-position: 100% 50%; }
+  50%      { background-position: 0% 50%; }
+}
+
+/* ── Card entrance ── */
+.card-enter {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: card-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes card-fade-up {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Hero entrance ── */
+.hero-enter {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: hero-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}
+
+@keyframes hero-fade-up {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Noise overlay ── */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.025;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob { animation: none; }
+  .wordmark { animation: none; background-position: 0% 50%; }
+  .card-enter { animation: none; opacity: 1; transform: none; }
+  .hero-enter { animation: none; opacity: 1; transform: none; }
+}
+
+/* ── Print (Exportar PDF do relatório) ──
+   Imprime SÓ a área do relatório (#report-print-area), mantendo o tema escuro
+   fiel à tela (force-color-adjust: exact) e escondendo nav/sidebars/painel. */
+@media print {
+  body {
+    background: #08080a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body * { visibility: hidden; }
+  #report-print-area, #report-print-area * { visibility: visible; }
+  #report-print-area {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  /* esconde elementos de chrome mesmo se fora da árvore acima */
+  nav, aside, .page-glow, .page-grid { display: none !important; }
+  @page { margin: 12mm; }
+}

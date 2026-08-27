@@ -1,0 +1,37 @@
+name: Sync Comparecimentos (Zoho → agendamentos)
+
+on:
+  schedule:
+    # 03:30 BRT = 06:30 UTC (antes do briefing das 06h BRT/09:00 UTC)
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Janela em dias (default 60)"
+        required: false
+
+concurrency:
+  group: sync-comparecimentos
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests psycopg2-binary python-dotenv
+      - run: |
+          if [ -n "${{ github.event.inputs.days }}" ]; then
+            python scripts/jobs/sync_comparecimentos.py --days "${{ github.event.inputs.days }}"
+          else
+            python scripts/jobs/sync_comparecimentos.py
+          fi
+        env:
+          ZOHO_CLIENT_ID: ${{ secrets.ZOHO_CLIENT_ID }}
+          ZOHO_CLIENT_SECRET: ${{ secrets.ZOHO_CLIENT_SECRET }}
+          ZOHO_REFRESH_TOKEN: ${{ secrets.ZOHO_REFRESH_TOKEN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

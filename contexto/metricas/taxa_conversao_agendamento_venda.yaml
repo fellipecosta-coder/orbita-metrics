@@ -1,0 +1,87 @@
+metric: taxa_conversao_agendamento_venda
+display_name: Taxa de Conversão (Agendamento → Venda)
+description: |
+  Percentual de agendamentos que viraram vendas dentro do mesmo período de coorte.
+  Join entre agendamentos e Hub via telefone normalizado (NÃO usar ID Negócio).
+
+sql_template: |
+  WITH agendamentos_periodo AS (
+    SELECT DISTINCT lower(trim(nome_lead)) AS lead_key, sdr, closer
+    FROM agendamentos
+    WHERE nome_lead IS NOT NULL
+      {{date_filter}}
+      {{dimension_filters}}
+  ),
+  vendas_periodo AS (
+    SELECT DISTINCT lower(trim(nome_lead)) AS lead_key
+    FROM hub
+    WHERE tipo_venda = 'Nova'
+      AND assinatura = 'Assinado'
+      AND ano != 1899
+      AND nome_lead IS NOT NULL
+  )
+  SELECT
+    COUNT(DISTINCT v.lead_key)::numeric
+    / NULLIF(COUNT(DISTINCT a.lead_key), 0) AS valor
+  FROM agendamentos_periodo a
+  LEFT JOIN vendas_periodo v USING (lead_key)
+date_field: data_agendamento
+source_tables: [agendamentos, hub]
+
+dimensions:
+  - name: sdr
+    column: sdr
+  - name: closer
+    column: closer
+  - name: funil
+    column: funil
+
+default_filters: []
+
+unit: percentage
+format: percentage_1dp
+
+goal:
+  metric: meta_conversao_min
+  field: meta_conversao_min
+  comparison: greater_or_equal
+
+indicator_type: leading
+discussion_cadence: [semanal, mensal]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: daily
+critical: true
+
+related_metrics:
+  - taxa_no_show
+  - agendamentos_por_sdr
+  - vendas_por_closer
+
+common_causes_of_drop:
+  - cause: Qualidade de lead caindo (mix Neutro alto)
+    investigate_dimension: score_lead
+  - cause: SDR específico com queda isolada
+    investigate_dimension: sdr
+  - cause: SDR atribuído como Closer (bug operacional)
+    investigate_source: team_validator.validate_closer_assignment
+  - cause: No-show subindo (lead não vai à sessão)
+    investigate_metric: taxa_no_show
+
+common_causes_of_spike:
+  - cause: API4COM em uso (substituição do WhatsApp manual)
+    investigate_source: decisão 2026-04-06
+  - cause: Sprint/treinamento de SDRs
+    investigate_source: tabela eventos_negocio
+
+supported_periods:
+  - last_14_days
+  - last_30_days
+  - this_month
+  - this_quarter
+  - mtd
+  - qtd
+  - custom
+
+forecast_enabled: false

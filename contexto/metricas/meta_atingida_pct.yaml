@@ -1,0 +1,81 @@
+metric: meta_atingida_pct
+display_name: "% da Meta Atingida"
+description: |
+  Percentual da meta de receita total atingida no período (MTD/QTD).
+  Útil para resposta rápida "como está a meta do mês?".
+
+sql_template: |
+  WITH realizado AS (
+    SELECT SUM(valor) AS total
+    FROM hub
+    WHERE assinatura = 'Assinado' AND ano != 1899
+      {{date_filter}}
+  ),
+  meta AS (
+    -- pega meta mensal se existir pro ano/mês corrente, senão divide trimestral por 3
+    SELECT COALESCE(
+      (SELECT valor FROM metas
+        WHERE metric = 'receita_total' AND periodo = 'mensal'
+          AND ano = EXTRACT(YEAR FROM CURRENT_DATE)::int
+          AND mes = EXTRACT(MONTH FROM CURRENT_DATE)::int
+        LIMIT 1),
+      (SELECT valor / 3.0 FROM metas
+        WHERE metric = 'receita_total' AND periodo = 'trimestral'
+          AND ano = EXTRACT(YEAR FROM CURRENT_DATE)::int
+          AND trimestre = EXTRACT(QUARTER FROM CURRENT_DATE)::int
+        LIMIT 1),
+      0
+    ) AS total
+  )
+  SELECT (realizado.total / NULLIF(meta.total, 0))::numeric AS valor
+  FROM realizado, meta
+date_field: data_referencia_fechamento_date
+source_tables: [hub, metas]
+
+dimensions: []
+default_filters:
+  - assinatura = 'Assinado'
+  - ano != 1899
+
+unit: percentage
+format: percentage_1dp
+
+goal:
+  metric: meta_atingida_pct_min
+  field: meta_atingida_pct_min
+  comparison: greater_or_equal
+
+indicator_type: lagging
+discussion_cadence: [diario, semanal, mensal]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: true
+
+related_metrics:
+  - receita_total
+  - receita_vendas_novas
+  - receita_renovacoes
+  - receita_ascensoes
+
+common_causes_of_drop:
+  - cause: Receita Total real abaixo do ritmo esperado
+    investigate_metric: receita_total
+  - cause: Meta foi ajustada para cima
+    investigate_source: tabela eventos_negocio tipo=meta_change
+
+common_causes_of_spike:
+  - cause: Sprint final ou recorde mensal
+    investigate_source: tabela eventos_negocio
+
+supported_periods:
+  - today
+  - this_week
+  - this_month
+  - this_quarter
+  - mtd
+  - qtd
+  - custom
+
+forecast_enabled: false

@@ -1,0 +1,83 @@
+metric: volume_vendas_novas
+display_name: Volume de Vendas Novas
+description: |
+  Quantidade de contratos novos fechados no período (COUNT, não receita).
+  Separar do valor monetário permite detectar queda de ticket sem queda de volume,
+  ou manter meta de receita mesmo com menos negócios maiores.
+
+sql_template: |
+  SELECT COUNT(*) AS valor
+  FROM hub
+  WHERE tipo_venda = 'Nova'
+    AND assinatura = 'Assinado'
+    AND ano != 1899
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_referencia_fechamento_date
+source_tables: [hub]
+
+dimensions:
+  - name: closer
+    column: closer
+  - name: sdr
+    column: sdr
+  - name: produto
+    column: produto
+  - name: canal_origem
+    column: canal_origem
+  - name: forma_pagamento
+    column: forma_pagamento
+
+default_filters:
+  - tipo_venda = 'Nova'
+  - assinatura = 'Assinado'
+  - ano != 1899
+
+unit: count
+format: integer
+
+goal: null
+
+indicator_type: lagging
+discussion_cadence: [diario, semanal, mensal]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: false
+
+related_metrics:
+  - receita_vendas_novas
+  - ticket_medio_vendas_novas
+  - vendas_por_closer
+  - taxa_conversao_agendamento_venda
+
+common_causes_of_drop:
+  - cause: Queda em agendamentos realizados (menos sessões no funil)
+    investigate_metric: agendamentos_realizados
+  - cause: Taxa de conversão caindo (sessões acontecendo, mas não fechando)
+    investigate_metric: taxa_conversao_agendamento_venda
+  - cause: Closer-chave ausente
+    investigate_metric: vendas_por_closer
+
+common_causes_of_spike:
+  - cause: Sprint de fechamento de mês
+    investigate_source: tabela eventos_negocio tipo=meta_change
+  - cause: Campanha de desconto pontual (pode inflacionar volume e baixar ticket)
+    investigate_metric: ticket_medio_vendas_novas
+
+supported_periods:
+  - today
+  - yesterday
+  - last_7_days
+  - last_14_days
+  - last_30_days
+  - this_week
+  - this_month
+  - this_quarter
+  - mtd
+  - qtd
+  - ytd
+  - custom
+
+forecast_enabled: false

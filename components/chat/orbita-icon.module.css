@@ -1,0 +1,17 @@
+/* OrbitaIcon — animações do anel cônico prateado */
+
+@keyframes ringIdle {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ringThink {
+  to { transform: rotate(360deg); }
+}
+
+.ringIdle {
+  animation: ringIdle 7s linear infinite;
+}
+
+.ringThink {
+  animation: ringThink 1.3s linear infinite;
+}

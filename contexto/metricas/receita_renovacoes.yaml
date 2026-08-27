@@ -1,0 +1,73 @@
+metric: receita_renovacoes
+display_name: Receita Renovações
+description: |
+  Receita reconhecida no período proveniente de continuidade de contrato
+  existente (renovação anual). Diferente de ascensão (upgrade) e venda nova (cliente novo).
+
+sql_template: |
+  SELECT SUM(valor) AS valor
+  FROM hub
+  WHERE tipo_venda = 'Renovacao'
+    AND assinatura = 'Assinado'
+    AND ano != 1899
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_referencia_fechamento_date
+source_tables: [hub]
+
+dimensions:
+  - name: closer
+    column: closer
+  - name: produto
+    column: produto
+  - name: cohort_origem
+    column: cohort_origem
+
+default_filters:
+  - tipo_venda = 'Renovacao'
+  - assinatura = 'Assinado'
+  - ano != 1899
+
+unit: BRL
+format: currency_brl
+
+goal:
+  metric: meta_receita_renovacoes
+  field: meta_receita_renovacoes
+  comparison: greater_or_equal
+
+indicator_type: lagging
+discussion_cadence: [semanal, mensal, trimestral]
+north_star_contribution: 0.25
+
+owner: revops@orbitaedu.com.br
+update_cadence: daily
+critical: true
+
+related_metrics:
+  - receita_total
+  - taxa_renovacao
+
+common_causes_of_drop:
+  - cause: D-90 não foi iniciado a tempo
+    investigate_source: decisão 2026-02-23 (fluxo D-90)
+  - cause: Insatisfação acumulada (churn precoce)
+    investigate_metric: taxa_churn
+  - cause: Cohort que renovaria neste mês foi pequeno
+    investigate_dimension: cohort_origem
+
+common_causes_of_spike:
+  - cause: Cohort grande chegando ao vencimento
+  - cause: Promoção de renovação antecipada
+    investigate_source: tabela eventos_negocio tipo=campanha
+
+supported_periods:
+  - last_30_days
+  - this_month
+  - this_quarter
+  - mtd
+  - qtd
+  - ytd
+  - custom
+
+forecast_enabled: true

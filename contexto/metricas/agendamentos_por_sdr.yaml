@@ -1,0 +1,71 @@
+metric: agendamentos_por_sdr
+display_name: Agendamentos por SDR
+description: |
+  Quantidade de agendamentos criados por SDR no período. Indicador líder
+  de pipeline e receita futura.
+
+sql_template: |
+  SELECT
+    sdr,
+    COUNT(*) AS valor
+  FROM agendamentos
+  WHERE 1=1
+    {{date_filter}}
+    {{dimension_filters}}
+  GROUP BY sdr
+  ORDER BY valor DESC
+date_field: data_agendamento
+source_tables: [agendamentos]
+
+dimensions:
+  - name: sdr
+    column: sdr
+  - name: score_lead
+    column: score_lead
+  - name: canal_origem
+    column: canal_origem
+
+default_filters: []
+
+unit: count
+format: integer
+
+goal: null
+
+indicator_type: leading
+discussion_cadence: [diario, semanal]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: true
+
+related_metrics:
+  - taxa_conversao_agendamento_venda
+  - pipeline_aberto
+
+common_causes_of_drop:
+  - cause: Volume de leads novos caiu
+    investigate_dimension: canal_origem
+  - cause: WhatsApp bloqueado de SDR(s)
+    investigate_source: padrão histórico, ver decisão 2026-04-06 (API4COM)
+  - cause: SDR específico em férias/licença
+    investigate_dimension: sdr
+
+common_causes_of_spike:
+  - cause: Campanha ativa
+    investigate_source: tabela eventos_negocio tipo=campanha
+  - cause: Sprint final do mês
+    investigate_source: tabela eventos_negocio tipo=meta_change
+
+supported_periods:
+  - today
+  - yesterday
+  - last_7_days
+  - last_30_days
+  - this_week
+  - this_month
+  - mtd
+  - custom
+
+forecast_enabled: false

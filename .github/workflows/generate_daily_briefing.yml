@@ -1,0 +1,34 @@
+name: Generate Daily Briefing
+
+on:
+  schedule:
+    # 06:00 BRT = 09:00 UTC
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      data:
+        description: "YYYY-MM-DD (default: hoje BRT)"
+        required: false
+
+concurrency:
+  group: daily-briefing
+  cancel-in-progress: false
+
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install psycopg2-binary pyyaml python-dotenv
+      - run: |
+          if [ -n "${{ github.event.inputs.data }}" ]; then
+            python scripts/jobs/generate_daily_briefing.py "${{ github.event.inputs.data }}"
+          else
+            python scripts/jobs/generate_daily_briefing.py
+          fi
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

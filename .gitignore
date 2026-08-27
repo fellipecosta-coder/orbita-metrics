@@ -1,0 +1,71 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next/
+out/
+build/
+
+# production
+dist/
+
+# env files
+.env
+.env.local
+.env.production
+.env.development.local
+.env.test.local
+.env.production.local
+
+# credentials
+credentials.json
+*-service-account*.json
+clever-passage-*.json
+*.gcp.json
+
+# raw .docx files (24MB+ de transcrições — só o output em contexto/business/reunioes/ é versionado)
+CONTEXTO REUNIOES/
+
+# PDFs do PRD na raiz — peso alto, fica fora do repo
+/PRD*.pdf
+*.pdf
+
+# venv local pro pipeline docx_to_rag e FastAPI
+.venv-rag/
+
+# vercel
+.vercel
+
+# misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+
+# python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+.last-run.json
+
+# Sentry
+.sentryclirc
+.env*
+
+# demo
+/tmp

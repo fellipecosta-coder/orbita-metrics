@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Órbita Metrics — Métrica Semântica",
+  "type": "object",
+  "required": [
+    "metric",
+    "display_name",
+    "description",
+    "sql_template",
+    "date_field",
+    "source_tables",
+    "unit",
+    "indicator_type",
+    "discussion_cadence",
+    "owner",
+    "update_cadence"
+  ],
+  "properties": {
+    "metric": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Identificador interno snake_case"
+    },
+    "display_name": { "type": "string", "description": "Nome mostrado ao diretor" },
+    "description": { "type": "string", "description": "1-2 frases explicando a métrica" },
+    "sql_template": { "type": "string", "description": "Template SQL com placeholders {{date_filter}} e {{dimension_filters}}" },
+    "date_field": { "type": "string", "description": "Coluna usada para filtrar período" },
+    "source_tables": { "type": "array", "items": { "type": "string" } },
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "column"],
+        "properties": {
+          "name": { "type": "string" },
+          "column": { "type": "string" }
+        }
+      }
+    },
+    "default_filters": { "type": "array", "items": { "type": "string" } },
+    "unit": { "enum": ["BRL", "percentage", "count", "ratio", "days"] },
+    "format": { "type": "string" },
+    "goal": {
+      "type": ["object", "null"],
+      "properties": {
+        "metric": { "type": "string" },
+        "field": { "type": "string" },
+        "comparison": { "enum": ["greater_or_equal", "less_or_equal", "equal"] }
+      }
+    },
+    "indicator_type": { "enum": ["leading", "lagging"] },
+    "discussion_cadence": {
+      "type": "array",
+      "items": { "enum": ["diario", "semanal", "mensal", "trimestral"] }
+    },
+    "north_star_contribution": { "type": "number", "minimum": 0, "maximum": 1 },
+    "owner": { "type": "string", "format": "email" },
+    "update_cadence": { "enum": ["realtime", "hourly", "daily", "weekly"] },
+    "critical": { "type": "boolean" },
+    "related_metrics": { "type": "array", "items": { "type": "string" } },
+    "common_causes_of_drop": { "type": "array" },
+    "common_causes_of_spike": { "type": "array" },
+    "supported_periods": { "type": "array" },
+    "forecast_enabled": { "type": "boolean", "default": false }
+  }
+}

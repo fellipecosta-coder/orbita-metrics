@@ -1,0 +1,57 @@
+name: Sync Zoho Deals → Supabase
+
+on:
+  schedule:
+    # A cada 30 minutos, das 08h às 22h BRT (11h às 01h UTC)
+    - cron: "*/30 11-23,0,1 * * 1-5"   # Seg–Sex
+    - cron: "0 12,18 * * 6"             # Sáb: 09h e 15h BRT
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Sincronizar apenas os últimos N dias (em branco = todos)"
+        required: false
+      dry_run:
+        description: "Dry run (não salva no banco)"
+        type: boolean
+        default: false
+
+jobs:
+  sync:
+    name: Sync deals Zoho → deals table
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install requests psycopg2-binary python-dotenv
+
+      - name: Sync Zoho deals
+        env:
+          ZOHO_CLIENT_ID:     ${{ secrets.ZOHO_CLIENT_ID }}
+          ZOHO_CLIENT_SECRET: ${{ secrets.ZOHO_CLIENT_SECRET }}
+          ZOHO_REFRESH_TOKEN: ${{ secrets.ZOHO_REFRESH_TOKEN }}
+          DATABASE_URL:       ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.days }}" ]; then
+            ARGS="$ARGS --days ${{ inputs.days }}"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          python scripts/jobs/sync_zoho_deals.py $ARGS --summary
+
+      - name: Notify on failure
+        if: failure()
+        run: |
+          curl -s -X POST "${{ secrets.SLACK_ALERTS_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d '{"text": "⚠️ *sync_zoho_deals falhou* — verificar logs no GitHub Actions."}'

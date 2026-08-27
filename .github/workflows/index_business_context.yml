@@ -1,0 +1,35 @@
+name: Index business context
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "contexto/business/**"
+  workflow_dispatch:
+
+concurrency:
+  group: index-business-context
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install psycopg2-binary pyyaml python-dotenv
+      # 1) FTS (tsvector) — sempre roda
+      - run: python scripts/jobs/index_business_context.py
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # 2) Embeddings semânticos (RAG híbrido) — só re-embedda o que mudou.
+      #    Requer migration 009 aplicada + secret GEMINI_API_KEY. Não bloqueia o
+      #    FTS se falhar (continue-on-error: o keyword search segue funcionando).
+      - run: python scripts/jobs/embed_business_context.py
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

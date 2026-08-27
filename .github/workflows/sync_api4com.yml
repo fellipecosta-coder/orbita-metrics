@@ -1,0 +1,41 @@
+name: Sync API4COM → Supabase
+
+on:
+  schedule:
+    # 06:00 BRT = 09:00 UTC, todos os dias
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "ISO date/datetime (UTC). Default: now-26h."
+        required: false
+      until:
+        description: "ISO date/datetime (UTC). Default: now."
+        required: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install requests pandas
+
+      - name: Sincronizar chamadas
+        working-directory: api
+        env:
+          API4COM_TOKEN:               ${{ secrets.API4COM_TOKEN }}
+          NEXT_PUBLIC_SUPABASE_URL:    ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY:   ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.since }}" ]; then ARGS="$ARGS --since ${{ inputs.since }}"; fi
+          if [ -n "${{ inputs.until }}" ]; then ARGS="$ARGS --until ${{ inputs.until }}"; fi
+          python sync_api4com.py $ARGS

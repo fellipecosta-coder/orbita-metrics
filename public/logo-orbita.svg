@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" role="img" aria-label="Órbita Metrics">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5B54E8"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="24" cy="24" rx="16" ry="7" fill="none" stroke="url(#lg)" stroke-width="2.5"
+           transform="rotate(-28 24 24)"/>
+  <circle cx="24" cy="24" r="5.5" fill="url(#lg)"/>
+  <text x="50" y="30" font-family="Geist, Inter, system-ui, sans-serif" font-size="19"
+        font-weight="600" fill="currentColor">Órbita</text>
+  <text x="127" y="30" font-family="Geist, Inter, system-ui, sans-serif" font-size="19"
+        font-weight="300" fill="currentColor" opacity=".65">Metrics</text>
+</svg>

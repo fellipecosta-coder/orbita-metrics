@@ -1,0 +1,38 @@
+name: Relatório Fechamento 21h - Abordagens
+
+on:
+  schedule:
+    # 21:00 BRT = 00:00 UTC dia seguinte, seg-sex
+    - cron: "0 0 * * 2-6"
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install requests python-dotenv
+
+      - name: Executar relatório fechamento
+        working-directory: api
+        env:
+          UMBLER_API_TOKEN: ${{ secrets.UMBLER_API_TOKEN }}
+          ZOHO_CLIENT_ID: ${{ secrets.ZOHO_CLIENT_ID }}
+          ZOHO_CLIENT_SECRET: ${{ secrets.ZOHO_CLIENT_SECRET }}
+          ZOHO_REFRESH_TOKEN: ${{ secrets.ZOHO_REFRESH_TOKEN }}
+          ZOHO_DATA_CENTER: ${{ secrets.ZOHO_DATA_CENTER }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          python -c "
+          from abordagem_fechamento import generate_and_send_fechamento
+          result = generate_and_send_fechamento()
+          print(result)
+          "

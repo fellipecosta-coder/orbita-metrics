@@ -1,0 +1,46 @@
+name: Build Facts (parquet)
+
+# Pipeline noturna do spec §12.4 — gera facts.parquet + report.
+# Roda 04:00 UTC (01:00 BRT) diariamente, depois das janelas de comércio.
+# Manual trigger via workflow_dispatch também disponível.
+#
+# Artefato fica em runs/<id>/artifacts/facts/ por 30 dias.
+# Pra publicar no Supabase Storage, ver TODO no final.
+
+on:
+  schedule:
+    - cron: "0 4 * * *"   # 04:00 UTC diário
+  workflow_dispatch:      # botão "Run workflow"
+
+jobs:
+  build:
+    name: Generate facts.parquet
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install deps
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-jobs.txt   # superset: inclui pyarrow (Vercel reqs não tem)
+      - name: Run pipeline
+        run: python -m scripts.build_facts
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: facts-${{ github.run_id }}
+          path: out/
+          retention-days: 30
+      # TODO: publicar `out/facts.parquet` no Supabase Storage (bucket privado).
+      # Quando ativar, adicionar:
+      #   - run: aws s3 cp out/facts.parquet s3://<bucket>/orbita/facts/$(date +%F).parquet
+      #     env:
+      #       AWS_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_ACCESS_KEY }}
+      #       AWS_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET_KEY }}
+      #       AWS_ENDPOINT_URL: ${{ secrets.SUPABASE_S3_ENDPOINT }}

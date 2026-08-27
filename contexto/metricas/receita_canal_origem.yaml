@@ -1,0 +1,81 @@
+metric: receita_canal_origem
+display_name: Receita por Canal de Origem
+description: |
+  Receita de vendas novas quebrada por canal de origem do lead (orgânico, pago, referral, evento, etc).
+  Fundamental para decisão de alocação de investimento em marketing — mostra qual canal converte
+  em receita, não só em leads.
+
+sql_template: |
+  SELECT
+    COALESCE(canal_origem, 'Não identificado') AS canal_origem,
+    SUM(valor) AS valor,
+    COUNT(*) AS quantidade,
+    AVG(valor) AS ticket_medio
+  FROM hub
+  WHERE tipo_venda = 'Nova'
+    AND assinatura = 'Assinado'
+    AND ano != 1899
+    {{date_filter}}
+    {{dimension_filters}}
+  GROUP BY canal_origem
+  ORDER BY valor DESC
+date_field: data_referencia_fechamento_date
+source_tables: [hub]
+
+dimensions:
+  - name: canal_origem
+    column: canal_origem
+  - name: produto
+    column: produto
+  - name: closer
+    column: closer
+
+default_filters:
+  - tipo_venda = 'Nova'
+  - assinatura = 'Assinado'
+  - ano != 1899
+
+unit: BRL
+format: currency_brl
+
+goal: null
+
+indicator_type: lagging
+discussion_cadence: [semanal, mensal, trimestral]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: daily
+critical: false
+
+related_metrics:
+  - receita_vendas_novas
+  - volume_vendas_novas
+  - ticket_medio_por_produto
+
+common_causes_of_drop:
+  - cause: Canal específico parando de converter (campanha encerrada)
+    investigate_dimension: canal_origem
+  - cause: Qualidade de leads de um canal piorando
+    investigate_metric: taxa_no_show
+    investigate_dimension: canal_origem
+  - cause: Tracking de UTM quebrando (leads aparecem sem canal identificado)
+
+common_causes_of_spike:
+  - cause: Campanha paga nova com boa performance
+    investigate_source: tabela eventos_negocio tipo=campanha
+  - cause: Evento presencial ou webinar trazendo leads quentes
+
+supported_periods:
+  - last_7_days
+  - last_14_days
+  - last_30_days
+  - this_week
+  - this_month
+  - this_quarter
+  - mtd
+  - qtd
+  - ytd
+  - custom
+
+forecast_enabled: false

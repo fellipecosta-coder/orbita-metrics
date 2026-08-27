@@ -1,0 +1,40 @@
+name: Snapshot diário de contexto (Zoho + Slack)
+
+# Gera o resumo operacional do dia (pipeline Zoho live + vendas/agendamentos/
+# renovações + destaques #qg-vendas) e anexa ao contexto recuperável do chat
+# (business_context_docs), depois embedda. Roda após os syncs da manhã.
+
+on:
+  schedule:
+    - cron: "30 12 * * 1-5"   # 09:30 BRT, seg–sex
+  workflow_dispatch:
+
+concurrency:
+  group: snapshot-daily-context
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install psycopg2-binary python-dotenv requests
+      # 1) Gera o snapshot e faz upsert em business_context_docs (type=diario)
+      - name: Snapshot Zoho + Slack → contexto
+        run: python scripts/jobs/snapshot_daily_context.py
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ZOHO_CLIENT_ID: ${{ secrets.ZOHO_CLIENT_ID }}
+          ZOHO_CLIENT_SECRET: ${{ secrets.ZOHO_CLIENT_SECRET }}
+          ZOHO_REFRESH_TOKEN: ${{ secrets.ZOHO_REFRESH_TOKEN }}
+      # 2) Embedda o doc novo (RAG híbrido). continue-on-error: o FTS já funciona.
+      - name: Embeddar snapshot
+        run: python scripts/jobs/embed_business_context.py
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

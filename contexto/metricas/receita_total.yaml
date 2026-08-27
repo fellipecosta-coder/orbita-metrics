@@ -1,0 +1,92 @@
+# North Star Metric — soma de Aquisição + Ascensão + Renovação
+# Equivalente a "Faturamento Global" no glossário canônico
+metric: receita_total
+display_name: Receita Total
+description: |
+  Soma da receita reconhecida no período: Aquisição + Ascensão + Renovação.
+  É a métrica principal (North Star) da empresa Órbita Educação.
+
+  Equivalência canônica: **Faturamento Global** (lente Novo×Recorrente).
+  Ver `faturamento_novo` (Aquisição+Ascensão) e `faturamento_recorrente` (Renovação)
+  para os recortes derivados. Marketing NÃO entra na soma — é etapa 0 (ROI).
+
+sql_template: |
+  SELECT SUM(valor) AS valor
+  FROM hub
+  WHERE assinatura = 'Assinado'
+    AND ano != 1899
+    {{date_filter}}
+    {{dimension_filters}}
+date_field: data_referencia_fechamento_date
+source_tables: [hub]
+
+dimensions:
+  - name: tipo_venda
+    column: tipo_venda
+  - name: closer
+    column: closer
+  - name: sdr
+    column: sdr
+  - name: produto
+    column: produto
+  - name: canal_origem
+    column: canal_origem
+  - name: forma_pagamento
+    column: forma_pagamento
+
+default_filters:
+  - assinatura = 'Assinado'
+  - ano != 1899
+
+unit: BRL
+format: currency_brl
+
+goal:
+  metric: meta_receita_total
+  field: meta_receita_total
+  comparison: greater_or_equal
+
+indicator_type: lagging
+discussion_cadence: [diario, semanal, mensal, trimestral]
+north_star_contribution: 1.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: true
+
+related_metrics:
+  - receita_vendas_novas
+  - receita_ascensoes
+  - receita_renovacoes
+  - meta_atingida_pct
+
+common_causes_of_drop:
+  - cause: Queda em Vendas Novas
+    investigate_metric: receita_vendas_novas
+    typical_signature: receita_vendas_novas < 90% baseline
+  - cause: Queda em Renovações (cohort específico vencendo)
+    investigate_metric: receita_renovacoes
+  - cause: Fim de campanha de marketing
+    investigate_source: tabela eventos_negocio tipo=campanha
+
+common_causes_of_spike:
+  - cause: Sprint final / push de meta
+    investigate_source: tabela eventos_negocio tipo=meta_change
+  - cause: Lançamento de evento (Elite)
+    investigate_source: tabela eventos_negocio tipo=campanha
+
+supported_periods:
+  - today
+  - yesterday
+  - last_7_days
+  - last_14_days
+  - last_30_days
+  - this_week
+  - this_month
+  - this_quarter
+  - mtd
+  - qtd
+  - ytd
+  - custom
+
+forecast_enabled: true

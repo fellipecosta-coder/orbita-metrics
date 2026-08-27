@@ -1,0 +1,71 @@
+metric: vendas_por_closer
+display_name: Vendas por Closer
+description: |
+  Distribuição de vendas novas por closer no período. Retornar
+  como tabela quebrada por closer (com COUNT e SUM).
+
+sql_template: |
+  SELECT
+    closer,
+    COUNT(*) AS quantidade,
+    SUM(valor) AS valor
+  FROM hub
+  WHERE tipo_venda = 'Nova'
+    AND assinatura = 'Assinado'
+    AND ano != 1899
+    {{date_filter}}
+    {{dimension_filters}}
+  GROUP BY closer
+  ORDER BY valor DESC
+date_field: data_referencia_fechamento_date
+source_tables: [hub]
+
+dimensions:
+  - name: closer
+    column: closer
+  - name: produto
+    column: produto
+
+default_filters:
+  - tipo_venda = 'Nova'
+  - assinatura = 'Assinado'
+  - ano != 1899
+
+unit: BRL
+format: currency_brl
+
+goal: null
+
+indicator_type: lagging
+discussion_cadence: [diario, semanal, mensal]
+north_star_contribution: 0.0
+
+owner: revops@orbitaedu.com.br
+update_cadence: hourly
+critical: false
+
+related_metrics:
+  - receita_vendas_novas
+  - taxa_conversao_agendamento_venda
+
+common_causes_of_drop:
+  - cause: Closer-chave em férias/licença
+    investigate_source: tabela eventos_negocio tipo=externo
+  - cause: Distribuição desigual de agendamentos
+    investigate_source: decisão 2026-04-14 (link coletivo)
+
+common_causes_of_spike:
+  - cause: Sprint final ou bônus interno
+    investigate_source: tabela eventos_negocio tipo=meta_change
+
+supported_periods:
+  - today
+  - yesterday
+  - last_7_days
+  - last_30_days
+  - this_week
+  - this_month
+  - mtd
+  - custom
+
+forecast_enabled: false
